@@ -1,8 +1,9 @@
 # Binders
 **Binders** is a lightweight utility mod and API designed for modpack and mod developers who want to highlight important keybinds to players. No more confusion or hunting through menus to figure out a specific keybind. Binders makes critical keybinds stand out!
 
-<!-- Discord CDN links expire; keep the screenshot in the repo instead (drop it at docs/screenshot.png) -->
-![Binders overlay screenshot](docs/screenshot.png)
+<!-- Discord CDN links expire; keep a screenshot in the repo instead (docs/screenshot.png) and link it here -->
+
+**Requires:** Minecraft 1.20.1, Forge 47.4+, Camafy 0.1.0+. Client side only: servers don't need it. **Optional:** No Conflict.
 
 ## Features
 📌 **On-Screen Keybind Highlights**
@@ -18,7 +19,7 @@ Make keybinds appear only during specific situations (e.g., when flying, while h
 Tweak the appearance with colors, scaling, and animations to match your modpack’s theme.
 
 🤝 **No Conflict Integration**
-If [No Conflict](https://github.com/Camawama) is installed, Binders shows the real physical key for conflicted keybinds that No Conflict manages (instead of "Not Bound"), including how they're reached: `[G]` for the tap selection, `[Hold G]` for the hold selection, `[G (menu)]` when the action is picked from the radial menu.
+If [No Conflict](https://github.com/Camawama/NoConflict) is installed, Binders shows the real physical key for conflicted keybinds that No Conflict manages (instead of "Not Bound"), including how they're reached: `[G]` for the tap selection, `[Hold G]` for the hold selection, `[G (menu)]` when the action is picked from the radial menu.
 
 🔄 **Dynamic Updates**
 Automatically responds to key remapping, so your on-screen display always stays accurate.
