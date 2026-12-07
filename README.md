@@ -1,37 +1,36 @@
 # Binders
-**Binders** is a lightweight utility mod and API designed for modpack and mod developers who want to highlight important keybinds to players. No more confusion or hunting through menus to figure out a specific keybind. Binders makes critical keybinds stand out!
 
-<!-- Discord CDN links expire; keep a screenshot in the repo instead (docs/screenshot.png) and link it here -->
+A client-side mod for Forge 1.20.1 that puts chosen keybinds on the screen, with an icon and a label, when they matter: a pack maker or a map maker names the keybinds in a JSON file and says when each shows (always, while flying, while holding a sword, in the Nether, when looking at a chest...). A binder can hide after the key was pressed enough times, so new players are guided and old ones are left alone. The keybinds shown follow remapping, so the display is always the key in force.
 
-**Requires:** Minecraft 1.20.1, Forge 47.4+, Camafy 0.1.0+. Client side only: servers don't need it. **Optional:** No Conflict.
+**Requires:** Minecraft 1.20.1, Forge 47.4+, Camafy 0.1.0+ (client). Client side only: a server needs nothing. **Optional:** No Conflict (a keybind it routes shows its real key and how it is reached).
+
+## Install
+
+The jar in the client's `mods`, Camafy beside it. The definitions are `config/binders/binders_definitions.json`; press counts go to `config/binders/binders_stats.json`.
 
 ## Features
-📌 **On-Screen Keybind Highlights**
-Show keybinds directly on the screen with customizable icons, labels, and locations.
 
-🧩 **Fully Configurable**
-JSON configuration support to control what keybinds are shown, when, and how. Supports regex matching for advanced users.
+### On-screen keybinds
+Each binder draws its key, an item icon and a label at a place on the screen, with a colour, a scale and an animation. One definition with a regex `keyBinding` makes one binder per matching key (`"label": "{auto}"` takes each key's own name). `"dynamicIcon": true` shows the item that made the context true (the sword you hold).
 
-🎮 **Context-Aware Display**
-Make keybinds appear only during specific situations (e.g., when flying, while holding a specific item, in the Nether, etc.).
+### Contexts: when a binder shows
+`context` lists conditions separated by commas, joined by `contextLogic` (`OR`, the default, or `AND`):
+- `always`, `flying`, `creative`, `survival`, `sneaking`, `sprinting`, `swimming`, `on_ground`, `riding`, `raining`, `thundering`
+- `holding:<item>`, `holding_main:<item>`, `holding_off:<item>`; `wearing_head|chest|legs|feet:<item>`
+- `dimension:<id>`, `biome:<id>`, `health_below:<n>` (half hearts), `hunger_below:<n>`
+- `looking_at_block:<id>`, `looking_at_entity:<id>`, `looking_at_tag:<tag>`
+- `*`, `any` or `*:*` as a wildcard for an item, block or entity; regexes with `"isRegex": true` (both the key and the ids), or `keyIsRegex` / `contextIsRegex` for one of them.
 
-🎨 **Custom Styling**
-Tweak the appearance with colors, scaling, and animations to match your modpack’s theme.
+### Press counting
+`maxPresses` (0 or more) hides the binder after that many presses, counted while no screen is open and kept across sessions in `binders_stats.json`; `"resetOnLog": true` counts per session. Give a binder an `"id"` so its count survives a renamed label.
 
-🤝 **No Conflict Integration**
-If [No Conflict](https://github.com/Camawama/NoConflict) is installed, Binders shows the real physical key for conflicted keybinds that No Conflict manages (instead of "Not Bound"), including how they're reached: `[G]` for the tap selection, `[Hold G]` for the hold selection, `[G (menu)]` when the action is picked from the radial menu.
+### No Conflict
+A keybind that No Conflict routes shows its real physical key instead of "Not Bound", and how it is reached: `[G]` for the tap selection, `[Hold G]` for the hold selection, `[G (menu)]` when it is picked from the radial menu. One physical press counts once even when the keybind is both the tap and the hold selection.
 
-🔄 **Dynamic Updates**
-Automatically responds to key remapping, so your on-screen display always stays accurate.
+## Configuration
 
-⌨️ **Utility Command**
-Use `/binders dump` to log all available keybind IDs to `latest.log` for easy reference.
-Use `/binders reload` to reload your config without restarting the game.
+`config/binders/binders_definitions.json`, a list of definitions:
 
-## Configuration Guide
-Binders are defined in `config/binders/binders_definitions.json`.
-
-### Example Definition
 ```json
 {
   "keyBinding": "key.jump",
@@ -49,70 +48,19 @@ Binders are defined in `config/binders/binders_definitions.json`.
 }
 ```
 
-Optional fields:
-*   `"id"`: A stable identity for press-count stats. Without it, stats are keyed by `label`, so renaming the label resets `maxPresses` progress. Set an `id` to make stats survive label changes.
-*   `"keyIsRegex"` / `"contextIsRegex"`: Fine-grained overrides for `isRegex`. The legacy `isRegex` flag applies regex matching to **both** the `keyBinding` and any item/block/entity ids inside `context`; these two let you control each independently (e.g. a regex `keyBinding` with a plain `holding:minecraft:torch` context).
+Optional: `id`, `keyIsRegex`, `contextIsRegex`. A malformed file is logged and loads nothing (it is never overwritten); a duplicate definition or an unknown item id is logged and skipped. `/binders dump` lists every keybind id in `latest.log` to pick from.
 
-### Press Counting (`maxPresses`)
-When `maxPresses` is 0 or greater, the binder hides after the key has been pressed that many times. Counts persist across sessions in `config/binders/binders_stats.json` unless `"resetOnLog": true`, which counts per-session only. Presses are only counted while no GUI screen is open.
+## Commands
 
-### Context System
-The `context` field determines **when** a binder is visible. You can list multiple contexts separated by commas.
+| Command | What it does |
+| --- | --- |
+| `/binders dump` | Writes every keybind id to `latest.log`. |
+| `/binders reload` | Reads the definitions again without restarting. |
 
-**Logic:**
-*   `"contextLogic": "OR"` (Default): The binder shows if **ANY** of the listed contexts are true.
-*   `"contextLogic": "AND"`: The binder shows only if **ALL** of the listed contexts are true.
+## Building
 
-#### Basic Contexts
-*   `always`: Always visible.
-*   `flying`: Visible when flying (creative or survival).
-*   `creative`: Visible in Creative mode.
-*   `survival`: Visible in Survival or Adventure mode.
-*   `sneaking`: Visible when crouching.
-*   `sprinting`: Visible when sprinting.
-*   `swimming`: Visible when swimming.
-*   `on_ground`: Visible when standing on solid ground.
-*   `riding`: Visible when riding any entity (horse, boat, etc.).
-*   `raining`: Visible when it is raining.
-*   `thundering`: Visible during a thunderstorm.
+`./gradlew build` (Java 17, Forge 1.20.1) with Camafy published to mavenLocal first; the jar lands in `build/libs`. The version history is `changelog.md`; `AUDIT.md` holds the code audit its 1.1.0 fixes refer to.
 
-#### Advanced Contexts
-*   **Holding Items:**
-    *   `holding:<item_id>`: Holding item in **either** hand.
-    *   `holding_main:<item_id>`: Holding item in **main** hand.
-    *   `holding_off:<item_id>`: Holding item in **off** hand.
-*   **Wearing Armor:**
-    *   `wearing_head:<item_id>`
-    *   `wearing_chest:<item_id>`
-    *   `wearing_legs:<item_id>`
-    *   `wearing_feet:<item_id>`
-*   **World & Player State:**
-    *   `dimension:<dimension_id>`: e.g., `dimension:minecraft:the_nether`
-    *   `biome:<biome_id>`: e.g., `biome:minecraft:plains`
-    *   `health_below:<value>`: e.g., `health_below:10` (Shows when under 5 hearts).
-    *   `hunger_below:<value>`: e.g., `hunger_below:6` (Shows when under 3 food shanks).
-*   **Looking At:**
-    *   `looking_at_block:<block_id>`: e.g., `looking_at_block:minecraft:chest`
-    *   `looking_at_entity:<entity_id>`: e.g., `looking_at_entity:minecraft:villager`
-    *   `looking_at_tag:<tag_id>`: e.g., `looking_at_tag:minecraft:logs`
+## Licence
 
-#### Wildcards & Regex
-*   You can use `*`, `any`, or `*:*` as a wildcard for items, blocks, or entities.
-    *   Example: `looking_at_entity:*` (Visible when looking at ANY entity).
-*   If `"isRegex": true` (or the specific `keyIsRegex`/`contextIsRegex` flags), you can use Regular Expressions for keybinding names and item/block IDs.
-    *   Example: `holding:.*_sword` (Visible when holding any sword).
-*   A regex `keyBinding` creates one binder per matching key. Set `"label": "{auto}"` to use each matched keybind's own translated name as the label.
-
-### Dynamic Icons
-If `"dynamicIcon": true`, the binder will try to use the item that triggered the context as the icon.
-*   *Example:* If context is `holding:minecraft:diamond_sword`, the icon will become the Diamond Sword.
-
-## Perfect For
-*   **Modpack creators** who want to guide new players.
-*   **Adventure maps** where specific actions are context-sensitive.
-*   **Tutorials** or training scenarios.
-
-## Compatibility
-*   Minecraft Forge (1.20.1)
-*   Works alongside most HUD and GUI mods.
-*   **No Conflict**: first-class integration — conflicted keybinds managed by No Conflict display their real physical key and how they're triggered (tap / hold / radial menu). Requires a No Conflict version that ships `NoConflictApi`; with older versions Binders simply falls back to vanilla display.
+GPL-3.0 (`LICENSE.txt`).
