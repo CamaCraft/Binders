@@ -48,7 +48,18 @@ A keybind that No Conflict routes shows its real physical key instead of "Not Bo
 }
 ```
 
-Optional: `id`, `keyIsRegex`, `contextIsRegex`. A malformed file is logged and loads nothing (it is never overwritten); a duplicate definition or an unknown item id is logged and skipped. `/binders dump` lists every keybind id in `latest.log` to pick from.
+Optional: `id`, `keyIsRegex`, `contextIsRegex`. `color` takes `#RRGGBB`, the shorthand `#RGB` or `#AARRGGBB` (the alpha is ignored); anything else is drawn white with a warning in the log. A malformed file is logged and loads nothing (it is never overwritten); a duplicate definition or an unknown item id is logged and skipped. `/binders dump` lists every keybind id in `latest.log` to pick from.
+
+### Client settings
+
+`config/binders-client.toml`, section `[general]`:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `showOverlay` | `true` | Shows or hides the whole list. The "Binders Overlay: ON/OFF" button at the top right of the Controls screen flips it. |
+| `anchor` | `BOTTOM_RIGHT` | Where the list sits: `TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT`, `BOTTOM_RIGHT`, `CENTER_LEFT`, `CENTER_RIGHT`. |
+| `offsetX`, `offsetY` | `-10`, `-20` | Moves the list from its anchor, in GUI pixels. |
+| `easing` | `EASE_OUT_BACK` | The fade's curve (`LINEAR`, the `EASE_IN_` / `EASE_OUT_` / `EASE_IN_OUT_` families, `..._BACK`, `..._ELASTIC`). |
 
 ## Commands
 

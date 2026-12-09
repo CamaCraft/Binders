@@ -3,7 +3,20 @@
 All notable changes to Binders are documented in this file.
 Audit IDs (e.g. `2.1`) reference findings in [AUDIT.md](AUDIT.md).
 
-## [Unreleased]
+## [1.1.0, second build] — 2026-11-15
+
+The 1.1.0 jar was built again with these changes; the version number was not raised.
+
+### Changed
+
+- Binders runs on Camafy, the shared CamaCraft library, which is now required on the
+  client (`[0.1.0,0.2)`). Key names, the fades and their easings, the colours and the
+  overlay's layer come from it; the easings give the same numbers as before.
+- `color` also takes the shorthand `#RGB` (`#FFF` is white; it was read as a dark blue) and
+  `#AARRGGBB` (the alpha is ignored); spaces around the value are trimmed, and a value that
+  is not hex is drawn white with a warning.
+- The fades run on a steady clock and keep running while the game is paused.
+- Licence: GPL-3.0 (was MIT).
 
 ### Fixed
 
