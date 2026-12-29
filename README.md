@@ -1,77 +1,70 @@
 # Binders
 
-A client-side mod for Forge 1.20.1 that puts chosen keybinds on the screen, with an icon and a label, when they matter: a pack maker or a map maker names the keybinds in a JSON file and says when each shows (always, while flying, while holding a sword, in the Nether, when looking at a chest...). A binder can hide after the key was pressed enough times, so new players are guided and old ones are left alone. The keybinds shown follow remapping, so the display is always the key in force.
-
-**Requires:** Minecraft 1.20.1, Forge 47.4+, Camafy 0.1.0+ (client). Client side only: a server needs nothing. **Optional:** No Conflict (a keybind it routes shows its real key and how it is reached).
-
-## Install
-
-The jar in the client's `mods`, Camafy beside it. The definitions are `config/binders/binders_definitions.json`; press counts go to `config/binders/binders_stats.json`.
+A client-side Forge mod for Minecraft 1.20.1 that shows important keybinds on the screen. Pack and map makers choose which keys to show and when.
 
 ## Features
 
-### On-screen keybinds
-Each binder draws its key, an item icon and a label at a place on the screen, with a colour, a scale and an animation. One definition with a regex `keyBinding` makes one binder per matching key (`"label": "{auto}"` takes each key's own name). `"dynamicIcon": true` shows the item that made the context true (the sword you hold).
+- Each entry shows a key, a label and an item icon.
+- Entries appear when they matter, such as while flying, holding an item or looking at a block.
+- An entry can disappear once the player has pressed its key a few times.
+- The key shown is always the one the player has set.
+- Keys managed by [No Conflict](https://github.com/CamaCraft/NoConflict) show how to reach them, such as `[Hold G]`.
 
-### Contexts: when a binder shows
-`context` lists conditions separated by commas, joined by `contextLogic` (`OR`, the default, or `AND`):
+## Installation
+
+Binders needs Forge 47.4 or later and [Camafy](https://github.com/CamaCraft/Camafy) 0.1.0 or later. Put both jars in the client's `mods` folder. Servers don't need them.
+
+## Adding keybinds
+
+Edit `config/binders/binders_definitions.json`, then run `/binders reload`. `/binders dump` writes the ID of every keybind to `latest.log`.
+
+```json
+[
+  {
+    "keyBinding": "key.jump",
+    "label": "Jump",
+    "iconItem": "minecraft:feather",
+    "context": "always",
+    "color": "#FFFFFF",
+    "scale": 1.0,
+    "maxPresses": 5
+  }
+]
+```
+
+| Field | What it does |
+| --- | --- |
+| `context` | When the entry shows. Separate several contexts with commas. |
+| `contextLogic` | `OR` needs one of the contexts, `AND` needs all of them. Default: `OR`. |
+| `maxPresses` | Hides the entry after this many presses outside of menus. `-1` never hides it. |
+| `resetOnLog` | `true` counts from zero each time the player joins. |
+| `showLabel` | `false` shows only the key. |
+| `dynamicIcon` | `true` shows the item or block the context is about. |
+| `isRegex` | `true` reads `keyBinding` and the IDs in `context` as regular expressions. `keyIsRegex` and `contextIsRegex` do it for one of them. |
+| `id` | A fixed name, so the press count survives a new label. |
+
+A regex can match many keys at once. The label `{auto}` then shows each key's own name.
+
+Contexts:
+
 - `always`, `flying`, `creative`, `survival`, `sneaking`, `sprinting`, `swimming`, `on_ground`, `riding`, `raining`, `thundering`
-- `holding:<item>`, `holding_main:<item>`, `holding_off:<item>`; `wearing_head|chest|legs|feet:<item>`
-- `dimension:<id>`, `biome:<id>`, `health_below:<n>` (half hearts), `hunger_below:<n>`
-- `looking_at_block:<id>`, `looking_at_entity:<id>`, `looking_at_tag:<tag>`
-- `*`, `any` or `*:*` as a wildcard for an item, block or entity; regexes with `"isRegex": true` (both the key and the ids), or `keyIsRegex` / `contextIsRegex` for one of them.
+- `holding:<item>`, `holding_main:<item>`, `holding_off:<item>`
+- `wearing_head:<item>`, `wearing_chest:<item>`, `wearing_legs:<item>`, `wearing_feet:<item>`
+- `looking_at_block:<block>`, `looking_at_tag:<block tag>`, `looking_at_entity:<entity>`
+- `dimension:<id>`, `biome:<id>`, `health_below:<number>`, `hunger_below:<number>`
 
-### Press counting
-`maxPresses` (0 or more) hides the binder after that many presses, counted while no screen is open and kept across sessions in `binders_stats.json`; `"resetOnLog": true` counts per session. Give a binder an `"id"` so its count survives a renamed label.
-
-### No Conflict
-A keybind that No Conflict routes shows its real physical key instead of "Not Bound", and how it is reached: `[G]` for the tap selection, `[Hold G]` for the hold selection, `[G (menu)]` when it is picked from the radial menu. One physical press counts once even when the keybind is both the tap and the hold selection.
+`*` stands for any item, block or entity. Health and hunger go from 0 to 20.
 
 ## Configuration
 
-`config/binders/binders_definitions.json`, a list of definitions:
+`config/binders-client.toml` sets where the list sits and how it fades. The "Binders Overlay" button in the Controls screen hides it.
 
-```json
-{
-  "keyBinding": "key.jump",
-  "label": "Jump",
-  "iconItem": "minecraft:feather",
-  "context": "always",
-  "contextLogic": "OR",
-  "color": "#FFFFFF",
-  "scale": 1.0,
-  "showLabel": true,
-  "maxPresses": -1,
-  "resetOnLog": false,
-  "isRegex": false,
-  "dynamicIcon": false
-}
-```
+## For developers
 
-Optional: `id`, `keyIsRegex`, `contextIsRegex`. `color` takes `#RRGGBB`, the shorthand `#RGB` or `#AARRGGBB` (the alpha is ignored); anything else is drawn white with a warning in the log. A malformed file is logged and loads nothing (it is never overwritten); a duplicate definition or an unknown item id is logged and skipped. `/binders dump` lists every keybind id in `latest.log` to pick from.
+To add an entry from a mod, implement `net.cama.binders.api.IBinder` and pass it to `BinderRegistry.register`. Do this on the client, in `FMLClientSetupEvent` with `enqueueWork`. `BinderRegistry.unregister` removes it by ID.
 
-### Client settings
+You need Java 17 to build. Run `./gradlew publishToMavenLocal` in Camafy first, then `./gradlew build` here.
 
-`config/binders-client.toml`, section `[general]`:
+## License
 
-| Key | Default | What it does |
-| --- | --- | --- |
-| `showOverlay` | `true` | Shows or hides the whole list. The "Binders Overlay: ON/OFF" button at the top right of the Controls screen flips it. |
-| `anchor` | `BOTTOM_RIGHT` | Where the list sits: `TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT`, `BOTTOM_RIGHT`, `CENTER_LEFT`, `CENTER_RIGHT`. |
-| `offsetX`, `offsetY` | `-10`, `-20` | Moves the list from its anchor, in GUI pixels. |
-| `easing` | `EASE_OUT_BACK` | The fade's curve (`LINEAR`, the `EASE_IN_` / `EASE_OUT_` / `EASE_IN_OUT_` families, `..._BACK`, `..._ELASTIC`). |
-
-## Commands
-
-| Command | What it does |
-| --- | --- |
-| `/binders dump` | Writes every keybind id to `latest.log`. |
-| `/binders reload` | Reads the definitions again without restarting. |
-
-## Building
-
-`./gradlew build` (Java 17, Forge 1.20.1) with Camafy published to mavenLocal first; the jar lands in `build/libs`. The version history is `changelog.md`; `AUDIT.md` holds the code audit its 1.1.0 fixes refer to.
-
-## Licence
-
-GPL-3.0 (`LICENSE.txt`).
+GPL-3.0, see [LICENSE.txt](LICENSE.txt).
